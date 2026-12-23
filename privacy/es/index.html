@@ -4,22 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Política de privacidad de Murmulu</title>
-<style>
-:root{color-scheme:light dark;--bg:#fbf6f2;--t:#3b2f29;--m:#6e5c52;--a:#80533c}
-@media(prefers-color-scheme:dark){:root{--bg:#1c1a26;--t:#ece4df;--m:#b5aaa6;--a:#f0c6ab}}
-body{margin:0;background:var(--bg);color:var(--t);font:17px/1.6 system-ui,sans-serif}
-main{max-width:42rem;margin:0 auto;padding:2rem 1.25rem 4rem}
-h1{font-size:1.8rem;line-height:1.25}h2{font-size:1.2rem;margin-top:2rem}
-a{color:var(--a)}nav,.d{color:var(--m)}nav a{margin-right:1rem}li{margin:.4rem 0}
-</style>
+<meta name="description" content="Qué guarda la app Murmulu en el dispositivo, qué recibe Google y cómo desactivarlo.">
+<link rel="canonical" href="https://murmulu.github.io/privacy/es/">
+<link rel="alternate" hreflang="en" href="https://murmulu.github.io/privacy/">
+<link rel="alternate" hreflang="pt-BR" href="https://murmulu.github.io/privacy/pt/">
+<link rel="alternate" hreflang="es" href="https://murmulu.github.io/privacy/es/">
+<link rel="alternate" hreflang="x-default" href="https://murmulu.github.io/privacy/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Política de privacidad de Murmulu">
+<meta property="og:description" content="Qué guarda la app Murmulu en el dispositivo, qué recibe Google y cómo desactivarlo.">
+<meta property="og:url" content="https://murmulu.github.io/privacy/es/">
+<meta property="og:image" content="https://murmulu.github.io/assets/share-es.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fcf8f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171622" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/assets/icon-64.png">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<link rel="preload" href="/assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<main>
-<nav><a href="/privacy/" lang="en">English</a><a href="/privacy/pt/" lang="pt-BR">Português</a><a href="/privacy/es/" lang="es">Español</a></nav>
+<header class="top wrap"><a class="brand" href="/es/"><img src="/assets/icon-64.png" alt="" width="32" height="32">Murmulu</a><nav class="langs" aria-label="Idiomas"><a href="/privacy/" lang="en" hreflang="en">English</a><a href="/privacy/pt/" lang="pt-BR" hreflang="pt-BR">Português</a><a href="/privacy/es/" lang="es" hreflang="es" aria-current="page">Español</a></nav></header>
+<main class="doc">
 <h1>Política de privacidad de Murmulu</h1>
-<p class="d">Última actualización: 22 de diciembre de 2026</p>
+<p class="d">Última actualización: 23 de diciembre de 2026</p>
 <h2>En resumen</h2>
-<p>Murmulu es una app de ruido blanco que ayuda a dormir a los bebés. No tiene cuenta ni registro. Lo que anotas en la app no se nos envía. La versión gratuita muestra anuncios de Google, que recibe algunos datos del dispositivo.</p>
+<p>Murmulu es una app de ruido blanco que ayuda a dormir a los bebés. No tiene cuenta ni registro. Lo que anotas en la app no se nos envía. La versión gratuita muestra anuncios de Google, que recibe algunos datos del dispositivo. Google también recibe datos de uso de la app, que puedes desactivar.</p>
 <h2>Quién es el responsable</h2>
 <p>Murmulu, de Felipe Lambert. Contacto: <a href="mailto:contact@murmulu.app">contact@murmulu.app</a>.</p>
 <h2>Qué se queda en tu dispositivo</h2>
@@ -30,6 +40,20 @@ a{color:var(--a)}nav,.d{color:var(--m)}nav a{margin-right:1rem}li{margin:.4rem 0
 <li>lo que anotes sobre el bebé, si lo haces, como nombre o apodo, mes y año de nacimiento y horas de sueño.</li>
 </ul>
 <p>No tenemos ningún servidor que reciba estos datos, y nunca forman parte de una solicitud de anuncio. Si la copia de seguridad de Android está activada, el sistema puede guardar una copia de los datos de la app en tu cuenta de Google. Puedes controlarlo en los ajustes del teléfono.</p>
+<h2>Datos de uso</h2>
+<p>Para saber cómo se usa la app y si el sonido se detiene solo durante la noche, usamos Google Analytics para Firebase. No recibe el nombre, la edad ni las horas de sueño del bebé. Recibe:</p>
+<ul>
+<li>el uso de la app: primera apertura, sesiones, tiempo con la app en pantalla, actualizaciones y desinstalación;</li>
+<li>qué sonidos y temporizador estaban elegidos cuando empezó el sonido, y si empezó en la app, el widget, los Ajustes rápidos o los controles del teléfono;</li>
+<li>si el sonido se detuvo solo y el motivo, como falta de memoria, un fallo u otra app;</li>
+<li>si la presentación del primer uso se completó o se omitió;</li>
+<li>datos del dispositivo: modelo, pantalla, versión de Android, idioma y versión de la app;</li>
+<li>la dirección IP, de la que Google obtiene una ubicación aproximada;</li>
+<li>la fecha y la hora de cada uno de estos eventos;</li>
+<li>un identificador creado para esta instalación de la app, que relaciona el uso de un día con el de otro. No contiene tu nombre ni tu correo.</li>
+</ul>
+<p>Configuramos Google Analytics para que no guarde la ciudad ni el modelo del dispositivo, no use el ID de publicidad y no use estos datos para anuncios.</p>
+<p>En el Espacio Económico Europeo, el Reino Unido y Suiza, esto solo ocurre si lo aceptas en el primer uso o en Configuración. En los demás países, empieza activado. En cualquier lugar puedes activarlo o desactivarlo en Configuración, en "Ayudar a mejorar Murmulu". Desactivarlo detiene el envío, borra el identificador del dispositivo y no limita ninguna función.</p>
 <h2>Anuncios</h2>
 <p>La versión gratuita muestra anuncios de Google AdMob. Solo pedimos anuncios no personalizados y desactivamos la recopilación de la ubicación del teléfono por parte del software de anuncios. Aun así, el software de Google recopila y comparte automáticamente, con fines de publicidad, análisis y prevención del fraude:</p>
 <ul>
@@ -41,17 +65,19 @@ a{color:var(--a)}nav,.d{color:var(--m)}nav a{margin-right:1rem}li{margin:.4rem 0
 <p>Los anuncios no personalizados pueden usar identificadores para limitar cuántas veces aparece un anuncio y para contar resultados. Los datos se cifran durante el envío. Google puede tratarlos en otros países, según sus propias normas: <a href="https://policies.google.com/technologies/partner-sites?hl=es">cómo usa Google los datos de las apps que utilizan sus servicios</a> y <a href="https://policies.google.com/privacy?hl=es">política de privacidad de Google</a>.</p>
 <h2>Consentimiento y base legal</h2>
 <p>En el Espacio Económico Europeo, el Reino Unido y Suiza, los anuncios dependen del consentimiento que das o rechazas en un mensaje de la app. Puedes cambiar de opinión cuando quieras en Configuración, en "Privacidad de los anuncios". Rechazarlo no limita los sonidos ni ninguna otra función.</p>
+<p>Los datos de uso siguen la misma regla en esos lugares: solo con tu consentimiento. En los demás países, la base es nuestro interés legítimo en corregir fallos y mejorar la app, y puedes oponerte desactivando la opción.</p>
 <p>En Android también puedes eliminar o restablecer el ID de publicidad en los ajustes del teléfono.</p>
 <h2>Cuánto tiempo se guardan los datos</h2>
-<p>Los datos del dispositivo permanecen hasta que borras los datos de la app o la desinstalas. Las copias de seguridad de Android siguen los ajustes de tu cuenta de Google. Los datos recopilados por Google siguen sus plazos. Si nos escribes, guardamos el mensaje solo el tiempo necesario para responderte y cumplir obligaciones legales.</p>
+<p>Los datos del dispositivo permanecen hasta que borras los datos de la app o la desinstalas. Las copias de seguridad de Android siguen los ajustes de tu cuenta de Google. Los datos de uso vinculados al identificador de la instalación se guardan en Google Analytics durante 2 meses; después solo quedan totales. Los datos recopilados por los anuncios siguen los plazos de Google. Si nos escribes, guardamos el mensaje solo el tiempo necesario para responderte y cumplir obligaciones legales.</p>
 <h2>Tus derechos</h2>
-<p>Según dónde vivas, incluso en virtud del RGPD y de la LGPD de Brasil, puedes solicitar acceso, rectificación, supresión, portabilidad o limitación, oponerte al uso de tus datos, retirar el consentimiento y reclamar ante la autoridad de protección de datos. Escríbenos para ejercer estos derechos. Como no recibimos los datos guardados en la app, no podemos verlos ni borrarlos por ti: eso se hace en el dispositivo.</p>
+<p>Según dónde vivas, incluso en virtud del RGPD y de la LGPD de Brasil, puedes solicitar acceso, rectificación, supresión, portabilidad o limitación, oponerte al uso de tus datos, retirar el consentimiento y reclamar ante la autoridad de protección de datos. Escríbenos para ejercer estos derechos. Como no recibimos los datos guardados en la app, no podemos verlos ni borrarlos por ti: eso se hace en el dispositivo. Los datos de uso no contienen nada que nos diga quién eres, así que en general no podemos encontrar los tuyos; para detener el envío y borrar el identificador, desactiva la opción en Configuración.</p>
 <h2>Menores</h2>
 <p>Murmulu está hecha para padres, madres y otros cuidadores adultos, no para que la usen los niños. No recopilamos datos de menores de forma intencionada.</p>
-<h2>Esta página</h2>
-<p>Esta página está alojada en GitHub Pages y no usa cookies nuestras. GitHub puede registrar la dirección IP de los visitantes por seguridad.</p>
+<h2>Este sitio</h2>
+<p>Este sitio está alojado en GitHub Pages y no usa cookies nuestras. GitHub puede registrar la dirección IP de los visitantes por seguridad.</p>
 <h2>Cambios</h2>
 <p>Si esta política cambia, publicaremos aquí la nueva versión con una nueva fecha.</p>
 </main>
+<footer class="foot wrap"><a href="/privacy/es/">Política de privacidad</a><a href="mailto:contact@murmulu.app">contact@murmulu.app</a></footer>
 </body>
 </html>
