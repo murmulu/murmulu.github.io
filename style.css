@@ -34,10 +34,12 @@ small{font-size:.875rem}
 .top{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:0 1rem;padding-block:.75rem}
 .brand{display:inline-flex;align-items:center;gap:.6rem;min-height:3rem;margin-right:auto;font:600 1.25rem/1 var(--title);color:var(--text);text-decoration:none;border-radius:.6rem}
 .brand img{width:2rem;height:2rem;border-radius:.6rem}
-.langs{display:flex}
-.langs a{display:inline-flex;align-items:center;min-height:3rem;padding-inline:.6rem;color:var(--text);font-size:.9375rem;border-radius:.6rem}
+.langs{display:flex;border-radius:9999px;background:var(--surface);box-shadow:var(--shadow)}
+.langs a{display:inline-flex;align-items:center;min-height:3rem;padding-inline:1rem;border:.25rem solid transparent;border-radius:9999px;background-clip:padding-box;color:var(--muted);font-size:.9375rem;font-weight:600;text-decoration:none;transition:color .15s}
+.langs a:hover{color:var(--accent)}
 .foot a:hover{color:var(--text)}
-.langs [aria-current]{color:var(--text);font-weight:600;text-decoration:none}
+.langs [aria-current],.langs [aria-current]:hover{background-color:var(--soft);color:var(--on-soft)}
+.langs a:focus-visible{outline-offset:-2px}
 .foot{display:flex;flex-wrap:wrap;gap:.25rem 1.75rem;padding-block:1.5rem 2rem;font-size:.9375rem}
 .foot a{display:inline-flex;align-items:center;min-height:3rem;color:var(--muted)}
 
@@ -72,23 +74,31 @@ h1{font-size:clamp(2.375rem,1.6rem + 3.3vw,4.25rem);line-height:1.04;letter-spac
 .sounds{position:relative;z-index:1}
 .quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5rem),1fr));gap:.75rem}
-.pads li:last-child{grid-column:1/-1}
+[data-sounds=noises] .pads li:not([data-kind=noises]),[data-sounds=nature] .pads li:not([data-kind=nature]),[data-sounds=cozy] .pads li:not([data-kind=cozy]),[data-sounds=music] .pads li:not([data-kind=music]){display:none}
+/* One line that slides up to the edges of the screen, so a chip cut there shows that there are more */
+.kinds{position:relative;display:flex;gap:.5rem;margin:0 calc(50% - 50vw) .25rem;padding:.35rem calc(50vw - 50%) .9rem;overflow-x:auto;scrollbar-width:none}
+.kinds::-webkit-scrollbar{display:none}
+.kinds button{flex:none;min-height:3rem;padding:.5rem 1.25rem;border-radius:9999px;background:var(--surface);box-shadow:0 4px 12px -6px rgba(63,51,45,.25);font-weight:600;outline:2px solid transparent;outline-offset:-2px}
+.kinds [aria-pressed=true]{background:var(--soft);color:var(--on-soft);outline-color:var(--accent)}
+.kinds button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:23.99rem){.pads{grid-template-columns:1fr 1fr!important}.pad{flex-direction:column;align-items:flex-start!important}}
 .pad{display:flex;align-items:center;gap:.7rem;width:100%;height:100%;min-height:5rem;padding:.75rem;border-radius:1.5rem;background:var(--surface);box-shadow:var(--shadow);text-align:left;line-height:1.2;outline:2px solid transparent;outline-offset:-2px;transition:outline-color .28s,transform .15s ease-out}
 .pad:active{transform:scale(.97)}
 .pad i{display:grid;place-items:center;flex:none;width:2.75rem;height:2.75rem;border-radius:50%;background:var(--rest);color:var(--muted)}
 .pad b{display:block;font-weight:600;font-size:1rem}.pad span{min-width:0}
 .pad small{display:block;color:var(--accent);font-weight:500}
-.pad small:empty{display:none}
+.pad em{display:block;margin-top:.15rem;color:var(--muted);font-size:.875rem;font-style:normal;text-wrap:balance}
+.pad small:empty,.pad:has(small:not(:empty)) em{display:none}
 .pad:hover i{color:var(--accent)}
 .pad[aria-pressed=true]{outline-color:var(--accent)}
 .pad[aria-pressed=true] i{background:var(--soft);color:var(--on-soft)}
 .pad:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media(min-width:40rem){.pads{grid-template-columns:repeat(4,minmax(0,1fr))}.pads li:last-child{grid-column:span 2}}
+@media(min-width:40rem){.pads{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:64rem){
 .sky{background:radial-gradient(62% 95% at 12% 42%,var(--bg) 30%,transparent),linear-gradient(var(--sky-1) 8rem,var(--sky-2) 62%,var(--sky-3) 85%)}
 .pitch{padding-block:2rem 2.5rem}
 .baby{position:absolute;margin:0;width:62rem;right:-13rem;bottom:-9.4rem}
-.pads{grid-template-columns:repeat(6,minmax(0,1fr));gap:1rem}
+.pads{grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem}
 .pad{flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:7.25rem;padding:.85rem 1rem}
 .pad b{font-size:1.125rem}
 .pad i{width:2.5rem;height:2.5rem}.pad span{min-height:2.6rem;display:flex;flex-direction:column;justify-content:flex-end}
@@ -193,5 +203,5 @@ input[type=range]::-moz-range-thumb{box-sizing:border-box;width:1.5rem;height:1.
 
 ::view-transition-group(root){animation-duration:.28s}
 /* Phones have volume buttons */
-@media(max-width:39.99rem){.act .stores{gap:.15rem 1rem}.act .stores>:first-child{flex-basis:100%}.player label{display:none}.top .langs{order:3;flex-basis:100%;margin-left:-.6rem}}
+@media(max-width:39.99rem){.act .stores{gap:.15rem 1rem}.act .stores>:first-child{flex-basis:100%}.player label{display:none}.top .langs{order:3;flex-basis:100%;margin-block:.5rem .25rem}.langs a{flex:auto;justify-content:center;padding-inline:.25rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}

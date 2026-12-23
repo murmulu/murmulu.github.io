@@ -1,6 +1,6 @@
 /*
- * The app's own synthesizer (NoiseSynth.kt and Lullaby.kt), ported to an AudioWorklet.
- * Every sound is made as it plays: no recordings, no loops. Keep it in step with the app.
+ * The app's own synthesizer (NoiseSynth.kt, Lullaby.kt and Songs.kt), ported to an AudioWorklet.
+ * Every sound is made as it plays: there are no recordings. Keep it in step with the app.
  */
 const TAU = 2 * Math.PI;
 const { abs, cos, exp, max, min, pow, round, sin, sqrt, tanh } = Math;
@@ -159,46 +159,92 @@ const heartbeat = rate => {
   };
 };
 
-/** A small bird some way off: short whistles that swell and fade, with long, uneven pauses. */
-const bird = rate => {
-  const seconds = s => Math.trunc(s * rate), r = Math.random;
-  let wait = seconds(1 + 4 * r()), left = 0, pitch = 0, loud = 0, length = 0, t = 0, from = 0, to = 0, turns = 0;
+/** Between two numbers, by chance. */
+const some = (a, b) => a + (b - a) * Math.random();
+const count = (a, b) => Math.floor(some(a, b + 1));
+const steps = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3];
+/** The birds: their own pitch, how loud, how many notes in a call, the pauses between notes and between calls, and note n as [from, to, seconds, warble]. */
+const BIRDS = [
+  { voice: [1600, 1900], loud: 0.022, notes: () => count(3, 6), gap: () => some(0.05, 0.12), pause: [4, 11],
+    note: v => { const p = v * steps[count(0, 4)]; return [p, p * some(0.95, 1.05), some(0.12, 0.28)]; } },
+  { voice: [3150, 3450], loud: 0.016, notes: () => 2 * count(2, 3), gap: n => (n % 2 ? 0.06 : 0.25), pause: [6, 14],
+    note: (v, n) => { const p = n % 2 ? v * 0.8 : v; return [p, p * 0.97, some(0.13, 0.17)]; } },
+  { voice: [560, 640], loud: 0.065, notes: () => count(3, 5), gap: () => some(0.15, 0.35), pause: [7, 15],
+    note: (v, n) => { const p = n === 1 ? v * 1.06 : v; return [p, p * 0.92, n === 1 ? some(0.5, 0.6) : some(0.3, 0.4)]; } },
+  { voice: [3100, 3500], loud: 0.014, notes: () => 1, gap: () => 0.1, pause: [5, 13],
+    note: v => [v, v * 0.9, some(0.7, 1.3), 0.07] },
+  { voice: [2900, 3300], loud: 0.008, notes: () => count(1, 4), gap: () => some(0.4, 1.1), pause: [3, 9],
+    note: v => [v, v * 1.2, some(0.04, 0.07)] },
+];
+/** A bird some way off: calls of a few notes that swell and fade, with long, uneven pauses. */
+const bird = (rate, kind) => {
+  const seconds = s => Math.trunc(s * rate), voice = some(...kind.voice);
+  let wait = seconds(some(1, 9)), notes = 0, note = 0, loud = 0, length = 0, t = 0, from, to, warble, turns = 0, warbled = 0;
   return () => {
     if (length === 0) {
       if (--wait > 0) return 0;
-      if (left === 0) {
-        left = 2 + Math.floor(r() * 4);
-        pitch = 2700 + 1600 * r();
-        loud = 0.05 + 0.03 * r();
+      if (note === notes) {
+        note = 0;
+        notes = kind.notes();
+        loud = kind.loud * some(0.75, 1.25);
       }
       t = 0;
-      length = seconds(0.07 + 0.09 * r());
-      const slide = (0.1 + 0.2 * r()) / 2 * (r() < 0.5 ? 1 : -1);
-      from = pitch * (1 - slide);
-      to = pitch * (1 + slide);
-      pitch *= 0.96 + 0.08 * r();
+      [from, to, length, warble = 0] = kind.note(voice, note);
+      length = seconds(length);
     }
     const x = t / length, swell = sin(Math.PI * x);
-    turns = (turns + (from + (to - from) * x) / rate) % 1;
+    let pitch = from + (to - from) * x;
+    if (warble) {
+      warbled = (warbled + 20 / rate) % 1;
+      pitch *= 1 + warble * sin(TAU * warbled);
+    }
+    turns = (turns + pitch / rate) % 1;
     if (++t >= length) {
       length = 0;
-      wait = --left > 0 ? seconds(0.05 + 0.1 * r()) : seconds(2.5 + 7 * r());
+      wait = seconds(++note < notes ? kind.gap(note) : some(...kind.pause));
     }
     return sin(TAU * turns) * swell * swell * loud;
   };
 };
-const forest = rate => {
-  const air = pinkNoise(), call = bird(rate), flutter = lowPass(rate, 5), scale = sqrt(3 * rate / (Math.PI * 5));
-  const l1 = filter(rate, 250, 0.71, true), l2 = filter(rate, 2500, 0.71, false);
-  const r1 = filter(rate, 2000, 0.71, true), r2 = filter(rate, 6000, 0.71, false);
-  const gusts = new Rhythm(rate, [[7, 0.8], [10, 1], [6, 0.7], [9, 0.9], [8, 0.75], [11, 1], [6.5, 0.8], [9.5, 0.9]]);
+/** A cricket in the grass: chirps of a few soft pulses at a steady pace, and now and then a rest. */
+const cricket = (rate, pitch, pulses, pulseSeconds, pause, loud) => {
+  const seconds = s => Math.trunc(s * rate), length = seconds(pulseSeconds);
+  let wait = seconds(some(0.5, 3.5)), left = 0, chirps = 0, t = 0, playing = false, turns = 0;
   return () => {
-    const phase = gusts.next(), x = phase < 0.45 ? phase / 0.45 : (1 - phase) / 0.55;
-    const gust = x * x * (3 - 2 * x) * gusts.strength;
-    const leaves = l2(l1(air())) * (0.45 + 0.55 * gust);
-    const shimmer = 0.5 + 0.5 * max(-1, min(1, flutter(white()) * scale));
-    return leaves * 2 + r2(r1(white())) * shimmer * gust * gust * 0.25 + call();
+    if (!playing) {
+      if (--wait > 0) return 0;
+      left ||= count(...pulses);
+      chirps ||= count(15, 44);
+      playing = true;
+      t = 0;
+    }
+    turns = (turns + pitch / rate) % 1;
+    const swell = sin(Math.PI * t / length);
+    if (++t >= length) {
+      playing = false;
+      wait = --left > 0 ? length : seconds(--chirps > 0 ? some(...pause) : some(3, 9));
+    }
+    return sin(TAU * turns) * swell * swell * loud;
   };
+};
+/** Water some way off: a full, warm rush whose slow swells never line up. */
+const waterfall = rate => {
+  const chain = (source, ...filters) => () => filters.reduce((x, f) => f(x), source());
+  const low = hz => filter(rate, hz, 0.71, false), high = hz => filter(rate, hz, 0.71, true);
+  const body = chain(pinkNoise(), high(90), low(900), low(1200)), rumble = chain(brownNoise(), low(250), low(250));
+  const spray = chain(pinkNoise(), high(1000), low(2200), low(2200), low(2200));
+  let t = 0;
+  return () => {
+    const wave = seconds => sin(TAU * t / (seconds * rate));
+    t++;
+    return (body() * 2.2 + rumble() * 0.4 + spray() * 0.12 * (1 + 0.25 * wave(11))) * (1 + 0.06 * wave(17) + 0.05 * wave(29) + 0.04 * wave(43));
+  };
+};
+const forest = rate => {
+  const voices = [waterfall(rate), ...BIRDS.map(kind => bird(rate, kind)),
+    cricket(rate, 4500, [3, 4], 0.02, [0.55, 0.65], 0.006), cricket(rate, 4750, [2, 3], 0.016, [0.75, 0.9], 0.004),
+    cricket(rate, 4300, [40, 120], 0.012, [2, 6], 0.0025)]; // the last one trills, then rests
+  return () => { let sum = 0; for (const voice of voices) sum += voice(); return sum; };
 };
 
 /* The lullaby: a calm waltz composed while it plays, for piano, flute and harp over soft strings. */
@@ -216,6 +262,11 @@ const pick = weighted => {
   let u = Math.random() * weighted.reduce((sum, w) => sum + w[1], 0);
   for (const [item, weight] of weighted) if ((u -= weight) < 0) return item;
   return weighted[weighted.length - 1][0];
+};
+/** Played as a person would: swelling toward the middle of each four-bar phrase, and a little louder up high. */
+const expression = (bar, beat, degree, barBeats) => {
+  const through = ((bar % 4) + beat / barBeats) / 4;
+  return (0.9 + 0.16 * sin(Math.PI * through) - 0.08 * through) * (1 + 0.03 * (degree - 4.5));
 };
 const rise = (at, n) => (at < n ? 0.5 - 0.5 * cos(Math.PI * at / n) : 1);
 
@@ -237,10 +288,9 @@ class Composer {
         const degree = b === 7 ? this.near(d => mod7(d) === 0)
           : j === 0 || (b === 3 && last) ? this.near(d => inChord(d, chords[b])) : this.step();
         this.previous = degree;
-        const through = ((b % 4) + beat / BAR) / 4;
-        const expression = (0.9 + 0.16 * sin(Math.PI * through) - 0.08 * through) * (1 + 0.03 * (degree - 4.5));
+        const velocity = (0.86 + 0.05 * Math.random() + (j === 0 ? 0.04 : 0)) * expression(b, beat, degree, BAR);
         beat += beats;
-        return { beats, degree, velocity: (0.86 + 0.05 * Math.random() + (j === 0 ? 0.04 : 0)) * expression };
+        return { beats, degree, velocity };
       }));
     }
     return { number: this.number++, chords, bars };
@@ -266,19 +316,20 @@ class Composer {
 
 const LEVEL = { piano: 0.398, flute: 0.193, harp: 0.522 };
 const uneven = () => (Math.random() - 0.5) * 0.016;
+const hertz = semitonesFromC4 => 440 * pow(2, (semitonesFromC4 - 9) / 12);
+const secondVoice = (degree, root, up) => {
+  if (!inChord(degree, root)) return degree + 2 * up;
+  do degree += up; while (!inChord(degree, root));
+  return degree;
+};
 /** Who plays what: one instrument asks, another answers, and the repeat swaps them. Times in seconds. */
 const arrange = ({ number, chords, bars }) => {
   const cues = [], [ask, answer] = PAIRS[number % 3];
   const add = (beat, delay, who, degree, beats, velocity, ring = 1) =>
-    cues.push({ at: beat * BEAT + delay, who, hz: 440 * pow(2, (semitones(degree) - 9) / 12), seconds: beats * BEAT, velocity, ring });
+    cues.push({ at: beat * BEAT + delay, who, hz: hertz(semitones(degree)), seconds: beats * BEAT, velocity, ring });
   const chord = (start, root, who, strings) => {
     [root - 7, root - 3, root + 2].forEach((d, k) => add(start + k, uneven(), who, d, 1, (who === 'piano' ? 0.24 : 0.3) * (k ? 0.8 : 1), 0.6));
     for (const d of [root - 7, root - 5, root - 3]) add(start, 0, 'strings', d, BAR, strings);
-  };
-  const secondVoice = (degree, root, up) => {
-    if (!inChord(degree, root)) return degree + 2 * up;
-    do degree += up; while (!inChord(degree, root));
-    return degree;
   };
   for (let pass = 0; pass < 2; pass++) for (let b = 0; b < 8; b++) {
     const start = (pass * 8 + b) * BAR, root = chords[b];
@@ -295,7 +346,168 @@ const arrange = ({ number, chords, bars }) => {
     chord(start, root, tune === 'harp' || second === 'harp' ? 'piano' : 'harp', pass === 1 && b >= 6 ? 0.026 : pass === 1 ? 0.02 : 0.013);
   }
   chord(16 * BAR, 0, 'harp', 0.013);
-  return cues.sort((a, b) => a.at - b.at);
+  return cues;
+};
+const composedLullaby = () => {
+  const composer = new Composer();
+  return () => ({ cues: arrange(composer.next()), seconds: PERIOD_BEATS * BEAT });
+};
+
+/*
+ * Songs in the public domain, played from their scores (Songs.kt has the source of each one). Written in C major and
+ * played [tonic] semitones higher, almost as in LilyPond: ' is an octave up, a number the length, ~ goes on with the
+ * note before. The chords are degrees and beats, with a comma for an octave down. In a figure, b is the bass, f its
+ * fifth, c two notes above it, l and h the lower and the higher one.
+ */
+const IN_FOUR = [[1, "bcfc"], [0.5, "blhlflhl"]];
+const IN_SIX = [[0.5, "blhflh"], [0.5, "b-cf-c"]];
+const SONGS = {
+  brahms: {
+    beatSeconds: 0.75, barBeats: 3, leadIn: 1, answerFrom: 4, togetherFrom: 8,
+    lead: "e8 e",
+    tune: "g4. e8 e4 | g2 e8 g | c'4 b4. a8 | a4 g d8 e | f4 d d8 e | f2 d8 f | b8 a g4 b | c'2 c8 c | c'2 a8 f | g2 e8 c | f4 g a | g2 c8 c | c'2 a8 f | g2 e8 c | f4 e d | c2.",
+    chords: "I3 I3 I3 V3 V3 V3 V3 I3 IV3 I3 V3 I3 IV3 I3 V3 I3",
+    figures: [[1.0, "bcc"], [0.5, "blhlhl"]],
+  },
+  twinkle: {
+    beatSeconds: 0.8, barBeats: 2, answerFrom: 8, togetherFrom: 16,
+    tune: "c4 c | g g | a a | g2 | f4 f | e e | d d | c2 | g4 g | f f | e e | d2 | g4 g | f f | e e | d2 | c4 c | g g | a a | g2 | f4 f | e e | d d | c2",
+    chords: "I2 I2 IV2 I2 V2 I2 V2 I2 I2 V2 I2 V2 I2 V2 I2 V2 I2 I2 IV2 I2 V2 I2 V2 I2",
+    figures: IN_FOUR,
+  },
+  schubert: {
+    beatSeconds: 0.95, barBeats: 4, tonic: 5, answerFrom: 4, togetherFrom: 6,
+    tune: "e4 g d8. e16 f4 | e8 e d16 c b, c d4 g, | e4 g d8. e16 f4 | e8 e d16 e f d c2 | d4. d8 e8. d16 c4 | g4 f8 e d4 g, | e4 g d8. e16 f4 | e8 e d16 e f d c2",
+    chords: "I2 V,2 I2 V,2 I2 V,2 I1 V,1 I2 V,2 I2 I2 V,2 I2 V,2 I1 V,1 I2",
+    figures: [...IN_FOUR].reverse(),
+  },
+  prince: {
+    beatSeconds: 0.8, barBeats: 3, answerFrom: 8, togetherFrom: 12,
+    tune: "e8 f e d c d | c2. | c8 f f f g a | g2. | d8 c# d d c# d | f2. | e8 e e f e f | g2. | a8 a a a g# a | c'2. | g8 g g g f# g | c'2. | f8 g f e f g | d2. | e8 f e d c d | c2 r8 e | g4. ~16 f# f e f d | c2.",
+    chords: "I1.5 V1.5 I3 IV3 I3 V3 V3 I3 I3 IV3 IV3 I3 I3 V3 V3 I1.5 V1.5 I3 V3 I3",
+    figures: IN_SIX,
+  },
+  silent: {
+    beatSeconds: 0.95, barBeats: 3, answerFrom: 4, togetherFrom: 8,
+    tune: "g8. a16 g8 e4. | g8. a16 g8 e4. | d'4 d'8 b4. | c'4 c'8 g4. | a4 a8 c'8. b16 a8 | g8. a16 g8 e4. | a4 a8 c'8. b16 a8 | g8. a16 g8 e4. | d'4 d'8 f'8. d'16 b8 | c'4. e' | c'8. g16 e8 g8. f16 d8 | c2.",
+    chords: "I3 I3 V3 I3 IV3 I3 IV3 I3 V3 I3 I1.5 V1.5 I3",
+    figures: IN_SIX,
+  },
+  jacques: {
+    beatSeconds: 0.75, barBeats: 4, tonic: 5, round: 2, answerFrom: 4, togetherFrom: 8,
+    tune: "c4 d e c | c d e c | e f g2 | e4 f g2 | g8 a g f e4 c | g8 a g f e4 c | c g, c2 | c4 g, c2 | c4 d e c | c d e c | e f g2 | e4 f g2 | g8 a g f e4 c | g8 a g f e4 c | c g, c2 | c4 g, c2",
+    chords: "I1 V,1 I2 I1 V,1 I2 I1 V,1 I2 I1 V,1 I2 I1 V,1 I2 I1 V,1 I2 I1 V,1 I2 I1 V,1 I2 I1 V,1 I2 I1 V,1 I2 I1 V,1 I2 I1 V,1 I2 I1 V,1 I2 I1 V,1 I2 I1 V,1 I2 I1 V,1 I2",
+    figures: IN_FOUR,
+  },
+  joy: {
+    beatSeconds: 0.8, barBeats: 4, tonic: 5, answerFrom: 4, togetherFrom: 8,
+    tune: "e4 e f g | g f e d | c c d e | e4. d8 d2 | e4 e f g | g f e d | c c d e | d4. c8 c2 | d4 d e c | d e8 f e4 c | d e8 f e4 d | c d g,2 | e4 e f g | g f e d | c c d e | d4. c8 c2",
+    chords: "I4 I3 V,1 I4 I2 V,2 I4 I3 V,1 I4 V,2 I2 V,2 I2 V,2 I2 V,2 I1 V,1 vi,1 ii,1 V,2 I4 I3 V,1 I4 V,2 I2",
+    figures: IN_FOUR,
+  },
+  canon: {
+    beatSeconds: 1, barBeats: 4, tonic: 3, round: 2, answerFrom: 0, togetherFrom: 0,
+    tune: "e'4 d' c' b | a g a b | c' b a g | f e f d | c8 e g f e c e d | c a, c g f a g f | e c d b c' e' g' g | a f g e c c' c'8. b16",
+    chords: "I1 V,1 vi,1 iii,1 IV,1 I,1 IV,1 V,1 I1 V,1 vi,1 iii,1 IV,1 I,1 IV,1 V,1 I1 V,1 vi,1 iii,1 IV,1 I,1 IV,1 V,1 I1 V,1 vi,1 iii,1 IV,1 I,1 IV,1 V,1",
+    figures: [[0.5, "bc"], [0.25, "blhl"]],
+  },
+  nana: {
+    beatSeconds: 0.95, barBeats: 2, leadIn: 0.5, answerFrom: 4, togetherFrom: 8,
+    tune: "g4 e8 f | g4. g8 | a8 g f e | d4. a8 | a4 b8 a | g4 e8 g | f8 f e d | g2 | g4 e8 f | g4. g8 | a8 g f e | d4. a8 | a4 b8 a | g4 e8 g | f8 f e d | c2",
+    chords: "I2 I2 V,2 V,2 IV,2 I2 V,2 V,2 I2 I2 V,2 V,2 IV,2 I2 V,2 I2",
+    figures: IN_FOUR,
+  },
+};
+const readChords = written => {
+  let at = 0;
+  return [...written.matchAll(/([iIvV]+)(,*)([0-9.]+)/g)].map(([, degree, low, beats]) => {
+    const chord = { at, beats: +beats, root: ['I', 'ii', 'iii', 'IV', 'V', 'vi'].indexOf(degree) - 7 * low.length };
+    at += chord.beats;
+    return chord;
+  });
+};
+/** The notes and how many beats they take. */
+const readTune = written => {
+  const tones = [];
+  let at = 0, beats = 0;
+  for (const [, name, sharp, octave, number, dots] of written.matchAll(/([a-gr~])(#?)([',]*)([0-9]*)([.]*)/g)) {
+    if (number) beats = 4 / number * (2 - pow(0.5, dots.length));
+    if (name === '~') tones[tones.length - 1].beats += beats;
+    else if (name !== 'r') {
+      const octaves = octave.split("'").length - octave.split(',').length;
+      tones.push({ at, beats, degree: 'cdefgab'.indexOf(name) + 7 * octaves, sharp: sharp ? 1 : 0 });
+    }
+    at += beats;
+  }
+  return { tones, beats: at };
+};
+/** [degree] in the octave from E2 up, where a bass is deep but a phone still plays its overtones. */
+const bassOf = (degree, tonic) => {
+  let low = mod7(degree);
+  while (semitones(low) + tonic > -9) low -= 7;
+  return low;
+};
+/** Two notes of each chord, between the bass and the tune, that move as little as they can from the two before. */
+const voiceHalfChords = (chords, tune, tonic) => {
+  let before;
+  for (const chord of chords) {
+    const { at, beats, root } = chord, third = mod7(root + 2);
+    const sung = min(...tune.filter(n => n.at < at + beats && n.at + n.beats > at).map(n => n.degree));
+    const others = mod7(root) === 4 ? [mod7(root + 6)] : [mod7(root), mod7(root + 4)];
+    let best = Infinity;
+    for (let low = bassOf(root, tonic) + 1; low < sung; low++) for (let high = low + 2; high <= min(low + 5, sung - 1); high++) {
+      if (!(mod7(low) === third && others.includes(mod7(high))) && !(mod7(high) === third && others.includes(mod7(low)))) continue;
+      const moves = before ? abs(before[0] - low) + abs(before[1] - high) : 0;
+      const cost = moves + 0.2 * abs((semitones(low) + semitones(high)) / 2 + tonic + 4);
+      if (cost < best) { best = cost; chord.half = [low, high]; }
+    }
+    before = chord.half;
+  }
+};
+/** A song over and over, each verse by another pair of instruments. The first goes straight to the tune. */
+const songScore = ({ beatSeconds, barBeats, tonic = 0, leadIn = 0, round: apart = 0, answerFrom, togetherFrom, lead = '', tune: written, chords: harmony, figures }) => {
+  const chords = readChords(harmony), tune = readTune(written).tones, up = readTune(lead);
+  const last = chords[chords.length - 1], length = last.at + last.beats;
+  const tones = [...up.tones.map(n => ({ ...n, at: n.at - up.beats })), ...tune];
+  const passOf = beat => (beat >= togetherFrom * barBeats ? 1 : 0);
+  voiceHalfChords(chords, tune, tonic);
+  let verse = 0;
+  return () => {
+    const start = verse === 0 ? up.beats : 2 * barBeats, [step, pattern] = figures[verse % figures.length], [ask, answer] = PAIRS[verse % 3];
+    const backing = ask === 'harp' || answer === 'harp' ? 'piano' : 'harp', cues = [];
+    const add = (beat, delay, who, degree, beats, velocity, ring = 1, sharp = 0) =>
+      cues.push({ at: beat * beatSeconds + delay, who, hz: hertz(semitones(degree) + tonic + sharp), seconds: beats * beatSeconds, velocity, ring });
+    const accompany = (chord, from) => {
+      const at = from + chord.at, inner = (degree, beat) => add(beat, uneven(), backing, degree, step, backing === 'piano' ? 0.2 : 0.27, 0.6);
+      for (let k = 0; k < Math.trunc(chord.beats / step); k++) {
+        const beat = at + k * step, what = pattern[k % pattern.length];
+        if (what === 'b') add(beat, uneven(), 'piano', bassOf(chord.root, tonic), step, k === 0 && chord.beats >= 2 ? 0.36 : 0.3);
+        if (what === 'f') add(beat, uneven(), 'piano', bassOf(chord.root + 4, tonic), step, 0.27);
+        if (what === 'l' || what === 'c') inner(chord.half[0], beat);
+        if (what === 'h' || what === 'c') inner(chord.half[1], beat);
+      }
+      for (const d of [-7, -5, -3]) add(at, 0, 'strings', chord.root + d, chord.beats, passOf(chord.at) ? 0.02 : 0.013);
+    };
+    if (verse > 0) for (const chord of chords) if (chord.at < start) accompany(chord, 0);
+    for (const chord of chords) accompany(chord, start);
+    for (const { at, beats, degree, sharp } of tones) {
+      const bar = max(0, Math.trunc(at / barBeats)), beat = max(0, at) - bar * barBeats, delay = uneven();
+      const part = at >= 0 && beat >= barBeats - leadIn ? bar + 1 : bar; // the notes that lead into a bar belong to it
+      const velocity = 0.88 * expression(bar % 8, beat, degree, barBeats);
+      const play = (who, d, share, s, later = 0, late = 0) =>
+        add(start + at + later, delay + late, who, d, beats * (who === 'flute' ? 0.95 : 1), LEVEL[who] * share * velocity, 1, s);
+      if (part < togetherFrom) {
+        play(part < answerFrom ? ask : answer, degree, 1, sharp);
+        continue;
+      }
+      const [first, other] = answer === 'flute' ? [answer, ask] : [ask, answer];
+      play(first, degree, 1, sharp);
+      if (apart) play(other, degree, 0.65, sharp, apart * barBeats, 0.012);
+      else play(other, secondVoice(degree, chords.findLast(c => c.at <= max(at, 0)).root, -1), 0.65, 0, 0, 0.012);
+    }
+    verse++;
+    return { cues, seconds: (start + length) * beatSeconds };
+  };
 };
 
 /** One sounding note. Piano and harp are decaying partials; flute and strings are shaped tones. */
@@ -435,19 +647,22 @@ const reverb = rate => {
   };
 };
 
-const lullaby = rate => {
-  const composer = new Composer(), room = reverb(rate), dry = new Float64Array(BLOCK), sum = new Float64Array(BLOCK);
-  let notes = [], cues = [], now = 0, position = BLOCK, periods = 0;
-  const periodStart = n => (0.3 + n * PERIOD_BEATS * BEAT) * rate;
+/** Plays a score, a passage at a time, a little ahead. */
+const ensemble = score => rate => {
+  const next = score(), room = reverb(rate), dry = new Float64Array(BLOCK), sum = new Float64Array(BLOCK);
+  let notes = [], cues = [], now = 0, position = BLOCK, start = 0.3;
   return () => {
     if (position === BLOCK) {
-      if (now + BLOCK + 0.05 * rate >= periodStart(periods)) {
-        const start = periodStart(periods++);
-        for (const cue of arrange(composer.next())) cues.push({ ...cue, frame: round(start + cue.at * rate) });
+      if (now + BLOCK + 0.05 * rate >= start * rate) {
+        const passage = next();
+        for (const cue of passage.cues) cues.push({ ...cue, frame: round((start + cue.at) * rate) });
+        cues.sort((a, b) => a.frame - b.frame); // the end of a round still sounds in the next passage
+        start += passage.seconds;
       }
       while (cues.length && cues[0].frame < now + BLOCK) {
         const cue = cues.shift();
-        if (notes.length < 48) notes.push(new Note(cue, max(0, cue.frame - now), rate));
+        if (notes.length === 48) notes.splice(notes.reduce((old, n, i) => (n.age / n.length > notes[old].age / notes[old].length ? i : old), 0), 1);
+        notes.push(new Note(cue, max(0, cue.frame - now), rate));
       }
       dry.fill(0);
       notes = notes.filter(note => note.render(dry, sum));
@@ -469,8 +684,17 @@ const SOUNDS = {
   fan: [fan, 0.68],
   waves: [waves, 1.02],
   heartbeat: [heartbeat, 0.8],
-  lullaby: [lullaby, 1],
-  forest: [forest, 0.84],
+  lullaby: [ensemble(composedLullaby), 1],
+  forest: [forest, 0.65],
+  brahms: [ensemble(() => songScore(SONGS.brahms)), 0.86],
+  twinkle: [ensemble(() => songScore(SONGS.twinkle)), 0.86],
+  schubert: [ensemble(() => songScore(SONGS.schubert)), 0.92],
+  prince: [ensemble(() => songScore(SONGS.prince)), 0.81],
+  silent: [ensemble(() => songScore(SONGS.silent)), 0.83],
+  jacques: [ensemble(() => songScore(SONGS.jacques)), 0.84],
+  joy: [ensemble(() => songScore(SONGS.joy)), 0.9],
+  canon: [ensemble(() => songScore(SONGS.canon)), 0.7],
+  nana: [ensemble(() => songScore(SONGS.nana)), 0.82],
 };
 
 class Murmulu extends AudioWorkletProcessor {
@@ -478,13 +702,20 @@ class Murmulu extends AudioWorkletProcessor {
     super();
     this.playing = new Map();
     this.subsonic = [lowPass(sampleRate, 28), lowPass(sampleRate, 28)];
-    this.port.onmessage = ({ data: mix }) => {
-      for (const id of mix) if (!this.playing.has(id)) this.playing.set(id, { next: SOUNDS[id][0](sampleRate), level: SOUNDS[id][1], presence: 0 });
+    this.on = false;
+    this.heard = 0; // 0 to 1: the sound comes in and goes away over five seconds, as in the app
+    this.port.onmessage = ({ data: { mix, on } }) => {
+      this.on = on;
+      if (!mix.length) return; // the last sounds go away as they were
+      const silent = this.heard === 0;
+      if (silent) for (const id of this.playing.keys()) if (!mix.includes(id)) this.playing.delete(id);
+      for (const id of mix) if (!this.playing.has(id)) this.playing.set(id, { next: SOUNDS[id][0](sampleRate), level: SOUNDS[id][1], presence: silent ? 1 : 0 });
       for (const [id, voice] of this.playing) voice.target = mix.includes(id) ? 1 : 0;
     };
   }
   process(_, [channels]) {
-    const out = channels[0], step = 1 / (2 * sampleRate); // in or out of the mix over two seconds
+    const out = channels[0], step = 1 / (2 * sampleRate), fade = 1 / (5 * sampleRate); // in or out of the mix over two seconds
+    if (!this.on && !this.heard) return true;
     for (const [id, voice] of this.playing) {
       for (let i = 0; i < out.length; i++) {
         voice.presence = voice.target > voice.presence ? min(1, voice.presence + step) : max(voice.target, voice.presence - step);
@@ -496,7 +727,8 @@ class Murmulu extends AudioWorkletProcessor {
       let x = out[i];
       for (const low of this.subsonic) x -= low(x);
       const size = abs(x);
-      out[i] = size <= 0.8 ? x : Math.sign(x) * (0.8 + 0.2 * tanh((size - 0.8) / 0.2));
+      this.heard = this.on ? min(1, this.heard + fade) : max(0, this.heard - fade);
+      out[i] = (size <= 0.8 ? x : Math.sign(x) * (0.8 + 0.2 * tanh((size - 0.8) / 0.2))) * this.heard * this.heard;
     }
     for (let c = 1; c < channels.length; c++) channels[c].set(out);
     return true;
