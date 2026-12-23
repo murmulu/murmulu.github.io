@@ -3,6 +3,21 @@ const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => 
 let T = JSON.parse($("#texts").textContent);
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
+/* Motion: what stays on its line ("x" or "y") glides from where it was. The rest fades in, so nothing crosses anything. */
+const EASE = "cubic-bezier(.2,0,0,1)";
+function glide(items, axis, change) {
+  const was = new Map(items().map(el => [el, el.getBoundingClientRect()]));
+  change();
+  const now = items().map(el => [el, el.getBoundingClientRect(), was.get(el)]);
+  for (const [el, to, from] of now) {
+    el.gliding?.cancel();
+    if (!to.width) continue;
+    const x = from?.width ? from.left - to.left : 0, y = from?.width ? from.top - to.top : 0;
+    if (!from?.width || Math.abs(axis === "x" ? y : x) > 1) el.gliding = el.animate({ opacity: [0, 1] }, { duration: 280, easing: "ease-out" });
+    else if ((x || y) && !calm.matches) el.gliding = el.animate({ translate: [`${x}px ${y}px`, "0px 0px"], zIndex: [1, 1] }, { duration: 280, easing: EASE });
+  }
+}
+
 /* Sound: up to two at once; a third replaces the one that has been on the longest, and a song replaces the other song. */
 const LIMIT = 65;
 const pads = Object.fromEntries($$(".pad").map(p => [p.dataset.sound, p]));
@@ -40,7 +55,9 @@ function setSound(next, on) {
   const { style, offsetWidth, offsetHeight } = $(".listen");
   if (!style.minHeight) Object.assign(style, { minWidth: `min(100%, ${offsetWidth}px)`, minHeight: offsetHeight + "px" });
   if (next.length) mix = next;
+  const was = playing;
   playing = on && next.length > 0;
+  $(".pads").style.setProperty("--pace", was && playing ? "2s" : "5s"); // as in synth.js
   if (!next.length) mix = [];
   showSound();
   hear();
@@ -50,12 +67,14 @@ function showSound(problem) {
   for (const [id, pad] of Object.entries(pads)) {
     const on = mix.includes(id);
     pad.setAttribute("aria-pressed", on);
+    pad.classList.toggle("heard", on && playing);
     $("small", pad).textContent = on ? (playing ? T.playing : T.paused) : "";
   }
   if (mix.length) player.hidden = false;
   else player.hidden = true;
   document.body.classList.toggle("has-player", mix.length > 0);
-  $$("[data-mix]").forEach(el => (el.textContent = names || el.dataset.mix));
+  document.body.classList.toggle("sounding", playing);
+  $$("[data-mix]").forEach(el => (names || !player.contains(el)) && (el.textContent = names || el.dataset.mix));
   $$("[data-sound-state]").forEach(el => (el.textContent = problem || (playing ? T.playing : mix.length ? T.paused : T.stopped)));
   $$("[data-toggle]").forEach(b => {
     const label = playing ? T.pause : b.matches(".listen") && !mix.length ? T.listen : T.play;
@@ -69,15 +88,30 @@ for (const [id, pad] of Object.entries(pads)) pad.addEventListener("click", () =
   if (mix.includes(id)) setSound(playing ? mix.filter(m => m !== id) : mix, true);
   else setSound([...(playing ? mix : []).filter(m => !("music" in pad.dataset && "music" in pads[m].dataset)), id].slice(-2), true);
 });
+/* The sounds slide sideways; the arrows are for a mouse. */
+const track = $(".pads");
+function showArrows() {
+  const end = track.scrollWidth - track.clientWidth;
+  $(".slide").classList.toggle("on", end > 8);
+  $$("[data-slide]").forEach(b => (b.disabled = b.dataset.slide < 0 ? track.scrollLeft < 8 : track.scrollLeft > end - 8));
+}
+$$("[data-slide]").forEach(b => b.addEventListener("click", () => track.scrollBy({ left: b.dataset.slide * $(".wrap").clientWidth * 0.8, behavior: calm.matches ? "auto" : "smooth" })));
+track.addEventListener("scroll", showArrows, { passive: true });
+new ResizeObserver(showArrows).observe(track);
 const kinds = $$("[data-show]");
 function showKind(behavior) { // style.css hides the other pads
   const { sounds } = murmuluLook.get(), chip = kinds.find(k => k.dataset.show === sounds), row = chip.parentElement;
   kinds.forEach(k => k.setAttribute("aria-pressed", k === chip));
   // The one touched comes to the middle, bringing its neighbours into sight.
+  showArrows();
   row.scrollTo({ left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior });
 }
 kinds.forEach(chip => chip.addEventListener("click", () => {
-  murmuluLook.set({ sounds: chip.dataset.show });
+  if (chip.dataset.show === murmuluLook.get().sounds) return;
+  glide(() => $$("li", track), "x", () => {
+    murmuluLook.set({ sounds: chip.dataset.show });
+    track.scrollLeft = 0;
+  });
   showKind(calm.matches ? "auto" : "smooth");
 }));
 showKind("auto");
@@ -107,6 +141,18 @@ function showSleep() {
   $("#today").textContent = T.today + ": " + length(slept + (on ? elapsed() : 0));
   $("#widget-sleep").textContent = on ? T.asleep + " " + time : T.noSleep;
 }
+const list = $(".records");
+// The time that was counting goes to its place in the list. On a phone the chart is in the way, so the row just fades in.
+function land(row, from) {
+  const time = $("b:last-child", row), to = time.getBoundingClientRect();
+  if (calm.matches || !matchMedia("(min-width: 56rem)").matches || to.top < 0 || to.bottom > innerHeight || from.bottom < 0) return;
+  row.gliding?.cancel();
+  [...row.children].forEach(el => el !== time && el.animate({ opacity: [0, 1] }, { duration: 280, delay: 220, fill: "backwards" }));
+  // Sideways first and then down, clear of the button; the new time waits for this one to leave.
+  time.animate({ transformOrigin: ["0 0", "0 0"], transform: [`translateX(${from.left - to.left}px) scale(${from.height / to.height})`, "none"] }, { duration: 500, easing: "cubic-bezier(.1,.6,.3,1)" });
+  time.animate({ translate: [`0 ${from.top - to.top}px`, "0 0"] }, { duration: 500, easing: "cubic-bezier(.6,0,.2,1)" });
+  $("#sleep-time").animate({ opacity: [0, 1] }, { duration: 280, delay: 180, fill: "backwards" });
+}
 function toggleSleep() {
   if (Date.now() - lastTap < 1000) return; // a double tap must not undo itself
   lastTap = Date.now();
@@ -116,8 +162,12 @@ function toggleSleep() {
     const s = elapsed(), row = $("#record").content.cloneNode(true);
     $("small", row).textContent = clock(new Date(since)) + " – " + clock(new Date());
     $("b:last-child", row).textContent = s < 60 ? s + "s" : length(s);
-    $$(".records .yours").forEach(old => old.remove());
-    $(".records").prepend(row);
+    const from = $("#sleep-time").getBoundingClientRect();
+    glide(() => [...list.children], "y", () => {
+      $$(".records .yours").forEach(old => old.remove());
+      list.prepend(row);
+    });
+    land(list.firstElementChild, from);
     slept += s;
     wokeAt = Date.now();
     since = null;
@@ -125,6 +175,8 @@ function toggleSleep() {
   }
   showSleepButtons();
   showSleep();
+  // The moon comes up, or the sun does.
+  $(".now .status svg").animate({ opacity: [0, 1], translate: [calm.matches ? "0 0" : "0 .9rem", "0 0"] }, { duration: 400, easing: "cubic-bezier(.16,1,.3,1)" });
 }
 function showSleepButtons() {
   $$("[data-sleep]").forEach(b => {
@@ -149,10 +201,16 @@ function showLook() {
   quick.setAttribute("aria-label", light === "day" ? T.toNight : T.toDay);
   $("use", quick).setAttribute("href", light === "day" ? "#i-night" : "#i-day");
 }
+let turning;
 function setLook(change) {
   const apply = () => { murmuluLook.set(change); showLook(); };
-  if (document.startViewTransition && !calm.matches) document.startViewTransition(apply);
-  else apply();
+  if (!document.startViewTransition) return apply();
+  const root = document.documentElement, turns = change.light && change.light !== murmuluLook.get().light;
+  if (turns && !calm.matches) root.dataset.falls = change.light; // style.css: the night falls, the day rises
+  else delete root.dataset.falls;
+  const turn = (turning = document.startViewTransition(apply));
+  turn.ready.catch(() => {}); // another one took its place
+  turn.finished.finally(() => { if (turn === turning) delete root.dataset.falls; });
 }
 $$("[data-set-theme]").forEach(b => b.addEventListener("click", () => setLook({ theme: b.dataset.setTheme })));
 $$("[data-set-light]").forEach(b => b.addEventListener("click", () => setLook({ light: b.dataset.setLight })));
@@ -164,12 +222,13 @@ showLook();
  * Another language changes the words in place, so the sound and the sleep go on. The three pages come from one
  * template, so their elements match one by one. Anything unexpected opens the other page as a plain link does.
  */
-const WORDS = ["lang", "href", "aria-label", "aria-current", "data-name", "data-mix"];
+const WORDS = ["lang", "href", "src", "alt", "aria-label", "aria-current", "data-name", "data-mix"];
 function translate(here, there) {
   if (here.localName === "svg") return;
   for (const name of here.attributes ? WORDS : []) {
-    if (there.hasAttribute(name)) here.setAttribute(name, there.getAttribute(name));
-    else here.removeAttribute(name);
+    const word = there.getAttribute(name);
+    if (word === null) here.removeAttribute(name);
+    else if (word !== here.getAttribute(name)) here.setAttribute(name, word);
   }
   if (here.localName === "template") return translate(here.content, there.content);
   const mine = [...here.children].filter(el => !el.matches(".records .yours")), theirs = [...there.children];
