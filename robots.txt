@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://murmulu.github.io/sitemap.xml
