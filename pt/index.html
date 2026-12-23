@@ -23,12 +23,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fcf8f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#171622" media="(prefers-color-scheme: dark)">
-<script src="/light.js?v=42be3e49"></script>
+<script src="/light.js?v=78f2b61c"></script>
 <link rel="icon" href="/assets/icon-64.png">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
 <link rel="preload" href="/assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css?v=42be3e49">
-<script src="/app.js?v=42be3e49" type="module"></script>
+<link rel="stylesheet" href="/style.css?v=78f2b61c">
+<script src="/app.js?v=78f2b61c" type="module"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://murmulu.github.io/#org","name":"Murmulu","url":"https://murmulu.github.io/","logo":"https://murmulu.github.io/assets/icon-180.png","email":"murmulu.app@gmail.com"},{"@type":"WebSite","@id":"https://murmulu.github.io/#site","name":"Murmulu","url":"https://murmulu.github.io/","inLanguage":["en","pt-BR","es"],"publisher":{"@id":"https://murmulu.github.io/#org"}},{"@type":"WebPage","@id":"https://murmulu.github.io/pt/","url":"https://murmulu.github.io/pt/","name":"App de ruído branco e registro de sono do bebê | Murmulu","description":"Misture ruído branco, natureza e canções de ninar, registre sonecas e noites e mantenha o quarto escuro. Em breve na Google Play e na App Store.","inLanguage":"pt-BR","isPartOf":{"@id":"https://murmulu.github.io/#site"},"about":{"@id":"https://murmulu.github.io/#app"},"primaryImageOfPage":"https://murmulu.github.io/assets/share-pt.jpg"},{"@type":"MobileApplication","@id":"https://murmulu.github.io/#app","name":"Murmulu","description":"Misture ruído branco, natureza e canções de ninar, registre sonecas e noites e mantenha o quarto escuro. Em breve na Google Play e na App Store.","applicationCategory":"HealthApplication","operatingSystem":"Android, iOS","inLanguage":["en","pt-BR","es"],"image":"https://murmulu.github.io/assets/icon-180.png","publisher":{"@id":"https://murmulu.github.io/#org"}}]}</script>
 </head>
 <body>
@@ -80,6 +80,7 @@
 <section class="sounds wrap" aria-labelledby="sounds">
 <h2 class="quiet" id="sounds">Sons</h2>
 <div class="kinds" role="group" aria-labelledby="sounds"><button type="button" aria-pressed="true" data-show="all">Todos</button><button type="button" aria-pressed="false" data-show="noises">Ruídos</button><button type="button" aria-pressed="false" data-show="nature">Natureza</button><button type="button" aria-pressed="false" data-show="cozy">Aconchego</button><button type="button" aria-pressed="false" data-show="music">Músicas</button></div>
+<div class="slide"><button class="round" type="button" aria-label="Sons anteriores" data-slide="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><button class="round" type="button" aria-label="Mais sons" data-slide="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
 <ul class="pads">
 <li data-kind="noises"><button class="pad" type="button" aria-pressed="false" data-sound="white" data-name="Ruído branco"><i><svg aria-hidden="true"><use href="#i-white"/></svg></i><span><b>Ruído branco</b><small></small></span></button></li>
 <li data-kind="nature"><button class="pad" type="button" aria-pressed="false" data-sound="rain" data-name="Chuva suave"><i><svg aria-hidden="true"><use href="#i-rain"/></svg></i><span><b>Chuva suave</b><small></small></span></button></li>
@@ -103,6 +104,15 @@
 <li data-kind="music"><button class="pad" type="button" aria-pressed="false" data-sound="canon" data-music data-name="Cânone de Pachelbel"><i><svg aria-hidden="true"><use href="#i-canon"/></svg></i><span><b>Cânone de Pachelbel</b><em>Johann Pachelbel</em><small></small></span></button></li>
 </ul>
 <p class="hint">Toque para ouvir. Dá para juntar dois sons, ou um som e uma música.</p>
+</section>
+
+<section class="app wrap">
+<div><h2>O app por dentro</h2><p>Estas são as telas reais no Android, com dados de exemplo. Elas acompanham a página: mude para o modo noturno e elas escurecem também.</p></div>
+<ul class="phones">
+<li><figure><img class="day" src="/assets/app-pt-home-day.webp" alt="Tela Início do app Murmulu, com o tempo de sono e os sons favoritos" width="576" height="1248" loading="lazy" decoding="async"><img class="night" src="/assets/app-pt-home-night.webp" alt="Tela Início do app Murmulu, com o tempo de sono e os sons favoritos" width="576" height="1248" loading="lazy" decoding="async"><figcaption>O sono de agora e os sons favoritos</figcaption></figure></li>
+<li><figure><img class="day" src="/assets/app-pt-sounds-day.webp" alt="Tela Sons do app Murmulu, com as categorias de sons" width="576" height="1248" loading="lazy" decoding="async"><img class="night" src="/assets/app-pt-sounds-night.webp" alt="Tela Sons do app Murmulu, com as categorias de sons" width="576" height="1248" loading="lazy" decoding="async"><figcaption>Ruídos, natureza, aconchego e músicas</figcaption></figure></li>
+<li><figure><img class="day" src="/assets/app-pt-history-day.webp" alt="Tela Histórico do app Murmulu, com a média de 7 dias e a lista de sonos" width="576" height="1248" loading="lazy" decoding="async"><img class="night" src="/assets/app-pt-history-night.webp" alt="Tela Histórico do app Murmulu, com a média de 7 dias e a lista de sonos" width="576" height="1248" loading="lazy" decoding="async"><figcaption>A média e cada soneca, dia por dia</figcaption></figure></li>
+</ul>
 </section>
 
 <section class="sleep wrap">
@@ -146,14 +156,14 @@
 <details><summary>Quando sai?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>Primeiro no Android, depois no iPhone. Ainda não há data.</p></details></div>
 </section>
 
-<section class="close">
-<div class="wrap">
-<div><h2>O sono do bebê fica no seu celular</h2><p>Não tem cadastro e funciona sem internet. Nunca recebemos o nome, a idade nem os horários de sono do bebê. O app envia dados de uso, e você pode desligar isso.</p><p><a href="/privacy/pt/">Leia a política de privacidade</a></p></div>
-<p class="soon"><img src="/assets/icon-180.png" alt="" width="72" height="72" loading="lazy"><span class="stores"><span>Em breve na</span> <span class="store"><svg aria-hidden="true"><use href="#i-play-store"/></svg>Google Play</span> <span class="store"><svg aria-hidden="true"><use href="#i-app-store"/></svg>App Store</span></span></p>
-</div>
-</section>
 </main>
-<footer class="foot wrap"><a href="/privacy/pt/">Política de privacidade</a><a href="mailto:murmulu.app@gmail.com">murmulu.app@gmail.com</a></footer>
+<footer class="foot" data-light="night">
+<div class="wrap">
+<div class="baby" aria-hidden="true"></div>
+<div class="pledge"><h2>O sono do bebê fica no seu celular</h2><p>Não tem cadastro e funciona sem internet. Nunca recebemos o nome, a idade nem os horários de sono do bebê. O app envia dados de uso, e você pode desligar isso.</p><a href="/privacy/pt/">Leia a política de privacidade</a></div>
+<div class="sign"><p class="brand"><img src="/assets/icon-64.png" alt="" width="32" height="32">Murmulu</p><p class="stores"><span>Em breve na</span> <span class="store"><svg aria-hidden="true"><use href="#i-play-store"/></svg>Google Play</span> <span class="store"><svg aria-hidden="true"><use href="#i-app-store"/></svg>App Store</span></p><a href="mailto:murmulu.app@gmail.com">murmulu.app@gmail.com</a></div>
+</div>
+</footer>
 <div class="player" hidden><div aria-live="polite"><b data-mix=""></b><small data-sound-state></small></div><label><span>Volume <output id="volume-value" for="volume">45%</output></span><input id="volume" type="range" min="0" max="100" value="45"></label><button class="round go" type="button" data-toggle aria-label="Pausar som"><svg aria-hidden="true"><use href="#i-pause"/></svg></button></div>
 <div class="veil" aria-hidden="true"></div>
 <script type="application/json" id="texts">{"playing":"Tocando","paused":"Pausado","stopped":"Som desligado","play":"Tocar som","pause":"Pausar som","limit":"65% (limite)","unsupported":"Este navegador não toca os sons","asleep":"Dormindo agora","endSleep":"Encerrar sono","toNight":"Mudar para o modo noturno","toDay":"Mudar para o modo claro","listen":"Ouvir chuva com canção de ninar","awake":"Acordou há","today":"Hoje","startSleep":"Iniciar sono","noSleep":"Nenhum sono ativo"}</script>

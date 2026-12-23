@@ -32,12 +32,12 @@ if (!chosen && document.referrer.indexOf(location.origin + "/") !== 0) {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fcf8f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#171622" media="(prefers-color-scheme: dark)">
-<script src="/light.js?v=42be3e49"></script>
+<script src="/light.js?v=78f2b61c"></script>
 <link rel="icon" href="/assets/icon-64.png">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
 <link rel="preload" href="/assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css?v=42be3e49">
-<script src="/app.js?v=42be3e49" type="module"></script>
+<link rel="stylesheet" href="/style.css?v=78f2b61c">
+<script src="/app.js?v=78f2b61c" type="module"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://murmulu.github.io/#org","name":"Murmulu","url":"https://murmulu.github.io/","logo":"https://murmulu.github.io/assets/icon-180.png","email":"murmulu.app@gmail.com"},{"@type":"WebSite","@id":"https://murmulu.github.io/#site","name":"Murmulu","url":"https://murmulu.github.io/","inLanguage":["en","pt-BR","es"],"publisher":{"@id":"https://murmulu.github.io/#org"}},{"@type":"WebPage","@id":"https://murmulu.github.io/","url":"https://murmulu.github.io/","name":"White noise and baby sleep tracker app | Murmulu","description":"Mix white noise, nature sounds and lullabies, log naps and nights, and keep the room dark. Coming soon to Google Play and the App Store.","inLanguage":"en","isPartOf":{"@id":"https://murmulu.github.io/#site"},"about":{"@id":"https://murmulu.github.io/#app"},"primaryImageOfPage":"https://murmulu.github.io/assets/share-en.jpg"},{"@type":"MobileApplication","@id":"https://murmulu.github.io/#app","name":"Murmulu","description":"Mix white noise, nature sounds and lullabies, log naps and nights, and keep the room dark. Coming soon to Google Play and the App Store.","applicationCategory":"HealthApplication","operatingSystem":"Android, iOS","inLanguage":["en","pt-BR","es"],"image":"https://murmulu.github.io/assets/icon-180.png","publisher":{"@id":"https://murmulu.github.io/#org"}}]}</script>
 </head>
 <body>
@@ -89,6 +89,7 @@ if (!chosen && document.referrer.indexOf(location.origin + "/") !== 0) {
 <section class="sounds wrap" aria-labelledby="sounds">
 <h2 class="quiet" id="sounds">Sounds</h2>
 <div class="kinds" role="group" aria-labelledby="sounds"><button type="button" aria-pressed="true" data-show="all">All</button><button type="button" aria-pressed="false" data-show="noises">Noises</button><button type="button" aria-pressed="false" data-show="nature">Nature</button><button type="button" aria-pressed="false" data-show="cozy">Cozy</button><button type="button" aria-pressed="false" data-show="music">Music</button></div>
+<div class="slide"><button class="round" type="button" aria-label="Previous sounds" data-slide="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><button class="round" type="button" aria-label="More sounds" data-slide="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
 <ul class="pads">
 <li data-kind="noises"><button class="pad" type="button" aria-pressed="false" data-sound="white" data-name="White noise"><i><svg aria-hidden="true"><use href="#i-white"/></svg></i><span><b>White noise</b><small></small></span></button></li>
 <li data-kind="nature"><button class="pad" type="button" aria-pressed="false" data-sound="rain" data-name="Soft rain"><i><svg aria-hidden="true"><use href="#i-rain"/></svg></i><span><b>Soft rain</b><small></small></span></button></li>
@@ -112,6 +113,15 @@ if (!chosen && document.referrer.indexOf(location.origin + "/") !== 0) {
 <li data-kind="music"><button class="pad" type="button" aria-pressed="false" data-sound="canon" data-music data-name="Pachelbel’s Canon"><i><svg aria-hidden="true"><use href="#i-canon"/></svg></i><span><b>Pachelbel’s Canon</b><em>Johann Pachelbel</em><small></small></span></button></li>
 </ul>
 <p class="hint">Tap to listen. You can play two sounds at once, or a sound with a song.</p>
+</section>
+
+<section class="app wrap">
+<div><h2>Inside the app</h2><p>These are the real Android screens, with sample data. They follow the page: switch to night mode and they go dark too.</p></div>
+<ul class="phones">
+<li><figure><img class="day" src="/assets/app-en-home-day.webp" alt="Home screen of the Murmulu app, with the sleep timer and favorite sounds" width="576" height="1248" loading="lazy" decoding="async"><img class="night" src="/assets/app-en-home-night.webp" alt="Home screen of the Murmulu app, with the sleep timer and favorite sounds" width="576" height="1248" loading="lazy" decoding="async"><figcaption>The sleep going on now and your favorite sounds</figcaption></figure></li>
+<li><figure><img class="day" src="/assets/app-en-sounds-day.webp" alt="Sounds screen of the Murmulu app, with the sound categories" width="576" height="1248" loading="lazy" decoding="async"><img class="night" src="/assets/app-en-sounds-night.webp" alt="Sounds screen of the Murmulu app, with the sound categories" width="576" height="1248" loading="lazy" decoding="async"><figcaption>Noises, nature, cozy sounds and music</figcaption></figure></li>
+<li><figure><img class="day" src="/assets/app-en-history-day.webp" alt="History screen of the Murmulu app, with the 7-day average and the list of sleeps" width="576" height="1248" loading="lazy" decoding="async"><img class="night" src="/assets/app-en-history-night.webp" alt="History screen of the Murmulu app, with the 7-day average and the list of sleeps" width="576" height="1248" loading="lazy" decoding="async"><figcaption>The average and every nap, day by day</figcaption></figure></li>
+</ul>
 </section>
 
 <section class="sleep wrap">
@@ -155,14 +165,14 @@ if (!chosen && document.referrer.indexOf(location.origin + "/") !== 0) {
 <details><summary>When does it come out?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>On Android first, then on iPhone. There is no date yet.</p></details></div>
 </section>
 
-<section class="close">
-<div class="wrap">
-<div><h2>The baby’s sleep stays on your phone</h2><p>There is no account, and it works offline. We never receive the baby’s name, age or sleep times. The app does send usage data, which you can turn off.</p><p><a href="/privacy/">Read the privacy policy</a></p></div>
-<p class="soon"><img src="/assets/icon-180.png" alt="" width="72" height="72" loading="lazy"><span class="stores"><span>Coming soon to</span> <span class="store"><svg aria-hidden="true"><use href="#i-play-store"/></svg>Google Play</span> <span class="store"><svg aria-hidden="true"><use href="#i-app-store"/></svg>App Store</span></span></p>
-</div>
-</section>
 </main>
-<footer class="foot wrap"><a href="/privacy/">Privacy policy</a><a href="mailto:murmulu.app@gmail.com">murmulu.app@gmail.com</a></footer>
+<footer class="foot" data-light="night">
+<div class="wrap">
+<div class="baby" aria-hidden="true"></div>
+<div class="pledge"><h2>The baby’s sleep stays on your phone</h2><p>There is no account, and it works offline. We never receive the baby’s name, age or sleep times. The app does send usage data, which you can turn off.</p><a href="/privacy/">Read the privacy policy</a></div>
+<div class="sign"><p class="brand"><img src="/assets/icon-64.png" alt="" width="32" height="32">Murmulu</p><p class="stores"><span>Coming soon to</span> <span class="store"><svg aria-hidden="true"><use href="#i-play-store"/></svg>Google Play</span> <span class="store"><svg aria-hidden="true"><use href="#i-app-store"/></svg>App Store</span></p><a href="mailto:murmulu.app@gmail.com">murmulu.app@gmail.com</a></div>
+</div>
+</footer>
 <div class="player" hidden><div aria-live="polite"><b data-mix=""></b><small data-sound-state></small></div><label><span>Volume <output id="volume-value" for="volume">45%</output></span><input id="volume" type="range" min="0" max="100" value="45"></label><button class="round go" type="button" data-toggle aria-label="Pause sound"><svg aria-hidden="true"><use href="#i-pause"/></svg></button></div>
 <div class="veil" aria-hidden="true"></div>
 <script type="application/json" id="texts">{"playing":"Playing","paused":"Paused","stopped":"Sound off","play":"Play sound","pause":"Pause sound","limit":"65% (limit)","unsupported":"This browser can’t play the sounds","asleep":"Sleeping now","endSleep":"End sleep","toNight":"Switch to night mode","toDay":"Switch to day mode","listen":"Hear rain with a lullaby","awake":"Awake for","today":"Today","startSleep":"Start sleep","noSleep":"No sleep in progress"}</script>
