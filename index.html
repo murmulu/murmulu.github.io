@@ -3,21 +3,77 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Murmulu</title>
-<style>
-:root{color-scheme:light dark;--bg:#fbf6f2;--t:#3b2f29;--m:#6e5c52;--a:#80533c}
-@media(prefers-color-scheme:dark){:root{--bg:#1c1a26;--t:#ece4df;--m:#b5aaa6;--a:#f0c6ab}}
-body{margin:0;background:var(--bg);color:var(--t);font:17px/1.6 system-ui,sans-serif}
-main{max-width:42rem;margin:0 auto;padding:2rem 1.25rem 4rem}
-h1{font-size:1.8rem;line-height:1.25}h2{font-size:1.2rem;margin-top:2rem}
-a{color:var(--a)}nav,.d{color:var(--m)}nav a{margin-right:1rem}li{margin:.4rem 0}
-</style>
+<script>
+// First visit: open in the visitor's language. Coming from this site, the choice made there stays.
+if (document.referrer.indexOf(location.origin + "/") !== 0) {
+  var language = (navigator.language || "").slice(0, 2);
+  if (language === "pt" || language === "es") location.replace("/" + language + "/" + location.hash);
+}
+</script>
+<title>Murmulu: white noise, baby sleep and bedtime routine</title>
+<meta name="description" content="White noise, a sleep log and a bedtime routine in one app, for people who care for babies. Coming soon to Google Play.">
+<link rel="canonical" href="https://murmulu.github.io/">
+<link rel="alternate" hreflang="en" href="https://murmulu.github.io/">
+<link rel="alternate" hreflang="pt-BR" href="https://murmulu.github.io/pt/">
+<link rel="alternate" hreflang="es" href="https://murmulu.github.io/es/">
+<link rel="alternate" hreflang="x-default" href="https://murmulu.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Murmulu: white noise, baby sleep and bedtime routine">
+<meta property="og:description" content="White noise, a sleep log and a bedtime routine in one app, for people who care for babies. Coming soon to Google Play.">
+<meta property="og:url" content="https://murmulu.github.io/">
+<meta property="og:image" content="https://murmulu.github.io/assets/share-en.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fcf8f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171622" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/assets/icon-64.png">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<link rel="preload" href="/assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<div class="hero">
+<header class="top wrap"><a class="brand" href="/"><img src="/assets/icon-64.png" alt="" width="32" height="32">Murmulu</a><nav class="langs" aria-label="Languages"><a href="/" lang="en" hreflang="en" aria-current="page">English</a><a href="/pt/" lang="pt-BR" hreflang="pt-BR">Português</a><a href="/es/" lang="es" hreflang="es">Español</a></nav></header>
+<div class="pitch wrap">
+<h1>One tap plays the sound and logs the sleep.</h1>
+<p>White noise, a sleep log and a bedtime routine in one app, for people caring for a baby with one free hand in a dark room.</p>
+<p class="soon"><a class="pill" href="#night">See one night</a><span>Coming soon to Google Play</span></p>
+</div>
+<picture class="picture"><source srcset="/assets/baby-night.webp" media="(prefers-color-scheme: dark)"><img class="baby" src="/assets/baby-day.webp" alt="" width="1080" height="603" fetchpriority="high"></picture>
+</div>
 <main>
-<h1>Murmulu</h1>
-<p>Privacy policy · Política de privacidade · Política de privacidad</p>
-<nav><a href="/privacy/" lang="en">English</a><a href="/privacy/pt/" lang="pt-BR">Português</a><a href="/privacy/es/" lang="es">Español</a></nav>
+<div class="dusk" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14.6A9 9 0 0 1 9.4 3.3 9 9 0 1 0 20.7 14.6Z"/></svg></div>
+<section class="hours night" id="night">
+<div class="wrap">
+<h2>One night with Murmulu</h2>
+<p class="lead">The times are an example. The taps are only these.</p>
+<ol class="steps">
+<li class="step"><time datetime="18:50">18:50</time><div><h3>The routine, step by step</h3><p>Bath, change, feed and sound. A short list, so you have nothing to remember.</p></div><div class="show" aria-hidden="true"><div class="card"><ul class="checks"><li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.300 2.700 2.700L16 9.500"/></svg>Bath</li><li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.300 2.700 2.700L16 9.500"/></svg>Change</li><li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.300 2.700 2.700L16 9.500"/></svg>Feed</li><li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>Turn on the sound</li></ul></div></div></li>
+<li class="step"><time datetime="19:40">19:40</time><div><h3>One tap on Start</h3><p>The sound comes in softly, and the sleep log starts with it.</p></div><div class="show" aria-hidden="true"><div class="card scene"><img src="/assets/baby-night.webp" alt="" width="1118" height="624" loading="lazy"><span class="tag">Sleeping now</span><div class="row"><span class="num" style="flex:1">00:00:12</span><span class="mini"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>End</span></div></div></div></li>
+<li class="step"><time datetime="20:10">20:10</time><div><h3>The timer ends the sound, not the sleep</h3><p>The sound fades over the last few minutes. The log goes on until the baby wakes up.</p></div><div class="show" aria-hidden="true"><div class="card"><div class="row"><span class="dot"><svg viewBox="0 0 24 24"><path d="M3 10h2v4H3zm4-4h2v12H7zm4-3h2v18h-2zm4 3h2v12h-2zm4 4h2v4h-2z"/></svg></span><span><b>Soft rain</b><small>Stopped</small></span></div><div class="row" style="margin-top:.75rem"><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14.6A9 9 0 0 1 9.4 3.3 9 9 0 1 0 20.7 14.6Z"/></svg></span><span><b>Asleep for 30m</b><small>Since 19:40</small></span></div></div></div></li>
+<li class="step"><time datetime="03:12">03:12</time><div><h3>Awake? Play the sound from the widget</h3><p>Without opening the app or lighting up the room. At night, the widget and the app go dark.</p></div><div class="show" aria-hidden="true"><div class="card"><div class="row"><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14.6A9 9 0 0 1 9.4 3.3 9 9 0 1 0 20.7 14.6Z"/></svg></span><span><b>Asleep for 7h 32m</b><small>Soft rain</small></span></div><div class="pair"><span class="mini"><svg viewBox="0 0 24 24"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.9l10.2-6.4a1 1 0 0 0 0-1.8L9.500 4.700A1 1 0 0 0 8 5.600Z"/></svg>Play sound</span><span class="mini"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>End sleep</span></div></div></div></li>
+</ol>
+</div>
+</section>
+<div class="dawn" aria-hidden="true"></div>
+<section class="dawned">
+<div class="wrap"><ol class="steps" start="5">
+<li class="step"><time datetime="06:25">06:25</time><div><h3>Tap End, and the night is written down</h3><p>One record, from start to finish. The history shows the day’s total and the week’s average, without calling it too much or too little. Tapped late? You can correct the time.</p></div><div class="show" aria-hidden="true"><div class="card row"><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14.6A9 9 0 0 1 9.4 3.3 9 9 0 1 0 20.7 14.6Z"/></svg></span><span><b>Night’s sleep</b><small>19:40 – 06:25</small></span><b class="num">10h 45m</b></div></div></li>
+</ol></div>
+</section>
+<section class="plain">
+<div class="wrap">
+<h2>Ten sounds, two at a time</h2>
+<ul class="sounds"><li>White noise</li><li>Pink noise</li><li>Brown noise</li><li>Soft rain</li><li>Womb sound</li><li>Shhh</li><li>Fan</li><li>Ocean waves</li><li>Heartbeat</li><li>Lullaby</li></ul>
+<div class="notes"><p><strong>No seams.</strong> The app makes each sound as it plays, so there is no clip that starts over. The lullaby is composed on the spot, for piano, flute and harp.</p><p><strong>With a volume limit.</strong> It is on from the start, and you can adjust it. The app does not measure decibels: keep the phone away from the crib, at a low volume.</p></div>
+</div>
+</section>
+<section class="plain home">
+<div class="wrap">
+<h2>What is about the baby stays on the phone</h2>
+<p class="lead">No account and no sign-up. Name, age and sleep times are not sent to us. The free version has one small ad bar, with no video, no sound and never full screen. <br><a href="/privacy/">Read the privacy policy</a></p>
+</div>
+</section>
 </main>
+<footer class="foot wrap"><a href="/privacy/">Privacy policy</a><a href="mailto:contact@murmulu.app">contact@murmulu.app</a></footer>
 </body>
 </html>
