@@ -7,12 +7,14 @@
   var look = {
     theme: ground[saved.theme] ? saved.theme : "bege",
     light: /^(day|night)$/.test(saved.light) ? saved.light : (hour >= 19 || hour < 6 || matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day"),
-    dim: saved.dim === true // a veil over either one
+    dim: saved.dim === true, // a veil over either one
+    sounds: /^(noises|nature|cozy|music)$/.test(saved.sounds) ? saved.sounds : "all" // the category on show, kept from one language to another
   };
   function paint() {
     var night = look.light === "night";
     root.dataset.theme = look.theme;
     root.dataset.light = night ? "night" : "day";
+    root.dataset.sounds = look.sounds;
     root.classList.toggle("dim", look.dim);
     document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = ground[look.theme][+night]; });
   }

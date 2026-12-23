@@ -1,20 +1,21 @@
 // The landing page's working pieces: sounds, sleep log, light and themes.
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const T = JSON.parse($("#texts").textContent);
+let T = JSON.parse($("#texts").textContent);
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-/* Sound: up to two at once; a third replaces the one that has been on the longest. */
+/* Sound: up to two at once; a third replaces the one that has been on the longest, and a song replaces the other song. */
 const LIMIT = 65;
 const pads = Object.fromEntries($$(".pad").map(p => [p.dataset.sound, p]));
 const player = $(".player"), volume = $("#volume");
 let mix = [], playing = false, engine, opening, rest;
 
+const loudness = () => (volume.value / LIMIT) ** 1.5;
 async function open() {
   if (navigator.audioSession) navigator.audioSession.type = "playback"; // iPhone: heard with the silent switch on
   const context = new AudioContext();
-  await context.audioWorklet.addModule("/assets/synth.js");
+  await context.audioWorklet.addModule("/assets/synth.js" + new URL(import.meta.url).search);
   const node = new AudioWorkletNode(context, "murmulu", { numberOfInputs: 0, outputChannelCount: [2] });
-  const gain = new GainNode(context, { gain: 0 });
+  const gain = new GainNode(context, { gain: loudness() });
   node.connect(gain).connect(context.destination);
   return (engine = { context, node, gain });
 }
@@ -24,10 +25,10 @@ async function hear() {
   try {
     const { context, node, gain } = engine || (await (opening ||= open()));
     if (playing) context.resume();
-    node.port.postMessage(mix);
-    gain.gain.setTargetAtTime(playing ? (volume.value / LIMIT) ** 1.5 : 0, context.currentTime, 0.4);
+    node.port.postMessage({ mix, on: playing }); // the worklet fades in and out over five seconds
+    gain.gain.setTargetAtTime(loudness(), context.currentTime, 0.05);
     clearTimeout(rest);
-    if (!playing) rest = setTimeout(() => context.suspend(), 2500);
+    if (!playing) rest = setTimeout(() => context.suspend(), 5500);
   } catch {
     playing = false;
     opening = null;
@@ -66,16 +67,29 @@ function showSound(problem) {
 }
 for (const [id, pad] of Object.entries(pads)) pad.addEventListener("click", () => {
   if (mix.includes(id)) setSound(playing ? mix.filter(m => m !== id) : mix, true);
-  else setSound([...(playing ? mix : []), id].slice(-2), true);
+  else setSound([...(playing ? mix : []).filter(m => !("music" in pad.dataset && "music" in pads[m].dataset)), id].slice(-2), true);
 });
+const kinds = $$("[data-show]");
+function showKind(behavior) { // style.css hides the other pads
+  const { sounds } = murmuluLook.get(), chip = kinds.find(k => k.dataset.show === sounds), row = chip.parentElement;
+  kinds.forEach(k => k.setAttribute("aria-pressed", k === chip));
+  // The one touched comes to the middle, bringing its neighbours into sight.
+  row.scrollTo({ left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior });
+}
+kinds.forEach(chip => chip.addEventListener("click", () => {
+  murmuluLook.set({ sounds: chip.dataset.show });
+  showKind(calm.matches ? "auto" : "smooth");
+}));
+showKind("auto");
+
 $$("[data-toggle]").forEach(b => b.addEventListener("click", () => setSound(mix.length ? mix : ["rain", "lullaby"], !playing)));
-volume.addEventListener("input", () => {
+function showVolume() {
   const limited = +volume.value >= LIMIT;
   if (limited) volume.value = LIMIT;
   volume.style.setProperty("--at", volume.value + "%");
   $("#volume-value").textContent = limited ? T.limit : volume.value + "%";
-  hear();
-});
+}
+volume.addEventListener("input", () => { showVolume(); hear(); });
 
 /* Sleep: counts on its own, whatever the sound does. Ending it also stops the sound, as in the app. */
 // The example starts awake for 1h 20m, with 12h of sleep today.
@@ -109,12 +123,15 @@ function toggleSleep() {
     since = null;
     if (playing) setSound(mix, false);
   }
+  showSleepButtons();
+  showSleep();
+}
+function showSleepButtons() {
   $$("[data-sleep]").forEach(b => {
     $("span", b).textContent = since === null ? T.startSleep : T.endSleep;
     $("use", b).setAttribute("href", since === null ? "#i-sleep" : "#i-stop");
   });
   $(".panel").classList.toggle("asleep", since !== null);
-  showSleep();
 }
 $$("[data-sleep]").forEach(b => b.addEventListener("click", toggleSleep));
 setInterval(showSleep, 1000);
@@ -142,3 +159,65 @@ $$("[data-set-light]").forEach(b => b.addEventListener("click", () => setLook({ 
 $$("[data-dim]").forEach(b => b.addEventListener("click", () => { murmuluLook.set({ dim: !murmuluLook.get().dim }); showLook(); })); // the veil has its own fade
 $("#quick-light").addEventListener("click", () => setLook({ light: murmuluLook.get().light === "day" ? "night" : "day" }));
 showLook();
+
+/*
+ * Another language changes the words in place, so the sound and the sleep go on. The three pages come from one
+ * template, so their elements match one by one. Anything unexpected opens the other page as a plain link does.
+ */
+const WORDS = ["lang", "href", "aria-label", "aria-current", "data-name", "data-mix"];
+function translate(here, there) {
+  if (here.localName === "svg") return;
+  for (const name of here.attributes ? WORDS : []) {
+    if (there.hasAttribute(name)) here.setAttribute(name, there.getAttribute(name));
+    else here.removeAttribute(name);
+  }
+  if (here.localName === "template") return translate(here.content, there.content);
+  const mine = [...here.children].filter(el => !el.matches(".records .yours")), theirs = [...there.children];
+  if (mine.length !== theirs.length) throw new Error("the pages differ");
+  if (!mine.length) return void (here.textContent = there.textContent);
+  const words = el => [...el.childNodes].filter(n => n.nodeType === Node.TEXT_NODE && n.data.trim());
+  const said = words(there);
+  words(here).forEach((text, i) => (text.data = said[i].data));
+  mine.forEach((el, i) => translate(el, theirs[i]));
+}
+let shown = location.pathname, wanted;
+async function speak(url, remember) {
+  wanted = url;
+  try {
+    const answer = await fetch(url);
+    if (!answer.ok) throw new Error(answer.status);
+    const page = new DOMParser().parseFromString(await answer.text(), "text/html");
+    if (wanted !== url) return; // another language was chosen meanwhile
+    const script = 'script[src^="/app.js"]';
+    if ($(script, page).getAttribute("src") !== $(script).getAttribute("src")) throw new Error("a newer version");
+    translate(document.body, page.body);
+    document.documentElement.lang = page.documentElement.lang;
+    document.title = page.title;
+    const head = 'meta[name="description"],meta[property^="og:"],link[rel="canonical"],script[type="application/ld+json"]', theirs = $$(head, page.head);
+    $$(head, document.head).forEach((el, i) => el.replaceWith(theirs[i]));
+    if (remember) history.pushState(null, "", url);
+    shown = new URL(url).pathname;
+    try { sessionStorage.setItem("language", "chosen"); } catch {} // so that a reload does not go back to the browser's language
+  } catch (problem) {
+    console.warn(problem);
+    location.assign(url);
+    return;
+  }
+  wanted = null;
+  T = JSON.parse($("#texts").textContent);
+  const yours = $(".records .yours b");
+  if (yours) yours.textContent = $("b", $("#record").content).textContent;
+  $(".listen").removeAttribute("style"); // the size was the other language's
+  showSound();
+  showVolume();
+  showSleep();
+  showSleepButtons();
+  showLook();
+  showKind("auto");
+}
+$$(".langs a").forEach(a => a.addEventListener("click", e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  if (a.href !== (wanted || new URL(shown, location).href)) speak(a.href, new URL(a.href).pathname !== shown);
+}));
+addEventListener("popstate", () => { if (location.pathname !== shown) speak(location.href, false); });
